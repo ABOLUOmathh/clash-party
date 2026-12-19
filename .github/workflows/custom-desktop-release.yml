@@ -302,37 +302,32 @@ jobs:
           RELEASE_TAG: ${{ needs.meta.outputs.tag }}
         run: |
           cat > release-notes.md <<'EOF'
-          Clash Party Custom release.
+          Clash Party Custom release. / Clash Party 定制版发布。
 
-          Upstream base: **2.0.5**
+          Upstream base / 上游版本: **2.0.5**
 
-          Bundled components:
+          Bundled components / 内置组件:
           - Mihomo: v1.19.35-custom.1
           - Sub-Store: 2.44.53-custom.1
           - Sub-Store Front-End: 2.34.6
 
-          HeySocks VLESS integration:
-          - Preserve custom e/h parameters through Sub-Store VLESS URI parsing and Mihomo output
-          - Bundled Mihomo retains the corresponding e/h wire compatibility
-          - Preserve the previously verified REALITY + Vision interoperability path
+          VLESS extension / VLESS 扩展:
+          - Custom e/h parameters are kept through Sub-Store VLESS URI parsing and Mihomo output / Sub-Store 解析 VLESS 链接和输出 Mihomo 配置时保留自定义 e/h 参数
+          - Bundled Mihomo keeps the matching e/h wire compatibility; the verified REALITY + Vision path is unchanged / 内置 Mihomo 保持对应的 e/h 线协议兼容，已验证的 REALITY + Vision 路径不变
 
-          OneSocks integration:
-          - Preserve and output Mihomo type: os nodes
-          - Canonical os:// share-link import support
-          - Preserve the previously verified UOT-enabled OneSocks interoperability path
+          `type: os` nodes / `type: os` 节点:
+          - Mihomo `type: os` nodes are kept and output; canonical `os://` share links can be imported / 保留并输出 Mihomo `type: os` 节点，支持导入标准 `os://` 分享链接
+          - The verified UDP-over-TCP path is unchanged / 已验证的 UDP-over-TCP 路径不变
 
-          Custom Mihomo features:
-          - SOCKS5-over-WebSocket transport support
-          - BLACKSTONE Shadowsocks 2022 compatibility
-          - BLACKSTONE UDP-over-TCP using UOT legacy v1
-          - BLACKSTONE full-base64 ss:// share-link import
-          - Custom Mihomo release selection from ABOLUOmathh/mihomo
-          - Protection against replacing custom Mihomo through the upstream /upgrade path
+          Custom Mihomo features / 定制 Mihomo 功能:
+          - SOCKS5-over-WebSocket transport / SOCKS5-over-WebSocket 传输
+          - Shadowsocks 2022 variant compatibility, with UDP-over-TCP (UOT legacy v1) and full-base64 `ss://` import / Shadowsocks 2022 变体兼容，支持 UDP-over-TCP（UOT legacy v1）和整段 base64 的 `ss://` 导入
+          - Custom Mihomo releases come from ABOLUOmathh/mihomo and are not replaced by the upstream /upgrade path / 定制 Mihomo 取自 ABOLUOmathh/mihomo，上游 /upgrade 不会把它替换掉
 
-          Additional integration:
-          - Fresh-install and built-in reinstall Sub-Store backend aligned to 2.44.53-custom.1
-          - Custom Sub-Store runtime selection remains available
-          - macOS PKG postinstall uses the Clash Party Custom.app installation path
+          Additional integration / 其它集成:
+          - Fresh-install and built-in reinstall Sub-Store backend aligned to 2.44.53-custom.1 / 全新安装和内置重装的 Sub-Store 后端统一为 2.44.53-custom.1
+          - Custom Sub-Store runtime selection remains available / 仍可选择自定义 Sub-Store 运行时
+          - macOS PKG postinstall uses the Clash Party Custom.app installation path / macOS PKG 安装后脚本使用 Clash Party Custom.app 的安装路径
           EOF
 
           gh release create "$RELEASE_TAG" \
