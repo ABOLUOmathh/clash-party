@@ -550,7 +550,7 @@ export async function downloadSubStore(): Promise<void> {
     mkdirSync(stagingDir, { recursive: true })
 
     const backendRes = await chromeRequest.get(
-      'https://github.com/ABOLUOmathh/Sub-Store/releases/download/2.44.23-custom.1/sub-store.bundle.js',
+      'https://github.com/ABOLUOmathh/Sub-Store/releases/download/2.44.53-custom.1/sub-store.bundle.js',
       {
         responseType: 'arraybuffer',
         headers: { 'Content-Type': 'application/octet-stream' },
@@ -565,7 +565,7 @@ export async function downloadSubStore(): Promise<void> {
     await writeFile(stagingBackendPath, Buffer.from(backendRes.data as Buffer))
 
     const frontendRes = await chromeRequest.get(
-      'https://github.com/sub-store-org/Sub-Store-Front-End/releases/download/2.29.10/dist.zip',
+      'https://github.com/sub-store-org/Sub-Store-Front-End/releases/download/2.34.6/dist.zip',
       {
         responseType: 'arraybuffer',
         headers: { 'Content-Type': 'application/octet-stream' },
