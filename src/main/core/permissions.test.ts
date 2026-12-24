@@ -3,6 +3,8 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 
 const CORE_DIR = '/opt/clash-party/resources/sidecar'
 const SPECIFIC_CORE_DIR = '/data/cores'
+// 我方持久化 specific 运行时路径（dataDir 为 /data）；不是上游的 specificCoreDir
+const RUNTIME_SPECIFIC_PATH = '/data/runtimes/mihomo/specific/mihomo'
 const HELPER_PATH = '/opt/clash-party/resources/helper/clash-party-helper'
 
 const mocks = vi.hoisted(() => ({
@@ -75,8 +77,7 @@ vi.mock('../utils/dirs', () => ({
 // 持久化运行时解析由 mihomoRuntime*.test.ts 覆盖；这里让它直接返回所选内核的路径
 vi.mock('../resolve/mihomoActiveRuntime', () => ({
   resolveActiveMihomoRuntime: async ({ core }: { core: string }) => ({
-    activePath:
-      core === 'mihomo-specific' ? `${SPECIFIC_CORE_DIR}/mihomo-specific` : `${CORE_DIR}/${core}`,
+    activePath: core === 'mihomo-specific' ? RUNTIME_SPECIFIC_PATH : `${CORE_DIR}/${core}`,
     fallback: false
   })
 }))
@@ -201,7 +202,7 @@ describe('grantTunPermissions', () => {
   it('authorizes mihomo-specific on root-installed packages and stages helper + cores into /var/lib/clash-party for dev and user-owned installs', async () => {
     setPlatform('linux')
     mocks.getAppConfig.mockResolvedValue({ core: 'mihomo-specific' })
-    const specificPath = `${SPECIFIC_CORE_DIR}/mihomo-specific`
+    const specificPath = RUNTIME_SPECIFIC_PATH
     const blessedHelperPath = '/var/lib/clash-party/clash-party-helper'
     const blessedSpecificPath = '/var/lib/clash-party/cores/mihomo-specific'
 
@@ -966,5 +967,18 @@ describe('LinuxElevation helpers and fallback chain', () => {
     )
     expect(mocks.createWindow).toHaveBeenCalledTimes(1)
     expect(mocks.showMainWindow).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('validateCorePath with the persistent specific runtime', () => {
+  it('accepts the exact persistent runtime binary and rejects its siblings', async () => {
+    const { validateCorePath } = await import('./permissions')
+    expect(() => validateCorePath(RUNTIME_SPECIFIC_PATH)).not.toThrow()
+    expect(() => validateCorePath('/data/runtimes/mihomo/specific/other')).toThrow(
+      'not an allowed Mihomo runtime path'
+    )
+    expect(() => validateCorePath('/data/runtimes/mihomo/specific/mihomo.bak')).toThrow(
+      'not an allowed Mihomo runtime path'
+    )
   })
 })

@@ -31,6 +31,8 @@ const h = vi.hoisted(() => ({
   warn: vi.fn(),
   existsSync: vi.fn<(p: string) => boolean>(),
   resolveLinuxTunMode: vi.fn<() => 'service' | 'unsupported'>(),
+  isLinuxServiceCoreAuthorized: vi.fn<(core: string, corePath: string) => Promise<boolean>>(),
+  resolveActiveRuntimePath: vi.fn<(selection: { core: string }) => string>(),
   uninstallLinuxTunService: vi.fn(),
   validateTunPermissionsOnStartup: vi.fn(),
   updateTrayIcon: vi.fn(),
@@ -106,6 +108,12 @@ vi.mock('../utils/dirs', () => ({
   mihomoWorkDir: () => '/test/work',
   specificCoreDir: () => '/test/specific'
 }))
+vi.mock('../resolve/mihomoActiveRuntime', () => ({
+  resolveActiveMihomoRuntime: async (selection: { core: string }) => ({
+    activePath: h.resolveActiveRuntimePath(selection),
+    fallback: false
+  })
+}))
 vi.mock('../resolve/gistApi', () => ({
   uploadRuntimeConfigIfChanged: h.uploadRuntimeConfigIfChanged
 }))
@@ -160,7 +168,11 @@ vi.mock('./permissions', () => ({
   getSessionAdminStatus: () => false,
   isValidCoreName: (core: string) =>
     ['mihomo', 'mihomo-alpha', 'mihomo-smart', 'mihomo-specific'].includes(core),
-  isLinuxServiceCoreAuthorized: () => h.helperClient.isReady('/test/helper/clash-party-helper'),
+  isLinuxServiceCoreAuthorized: (core: string, corePath: string) =>
+    h.isLinuxServiceCoreAuthorized(core, corePath),
+  // 与真实实现一致：授权路径来自持久化运行时解析结果
+  resolvePermissionCorePath: async (selection?: { core: string }) =>
+    h.resolveActiveRuntimePath(selection ?? { core: 'mihomo' }),
   resolveLinuxTunMode: h.resolveLinuxTunMode,
   syncUpgradedBlessedCore: vi.fn().mockResolvedValue(undefined),
   uninstallTunService: h.uninstallLinuxTunService,
@@ -293,6 +305,14 @@ beforeEach(() => {
   h.showErrorBoxAsync.mockReset()
   h.helperClient.ping.mockReset()
   h.helperClient.isReady.mockReset().mockResolvedValue(false)
+  h.isLinuxServiceCoreAuthorized
+    .mockReset()
+    .mockImplementation(() => h.helperClient.isReady('/test/helper/clash-party-helper'))
+  h.resolveActiveRuntimePath
+    .mockReset()
+    .mockImplementation(({ core }) =>
+      core === 'mihomo-specific' ? '/test/specific/mihomo-specific' : `/test/core/${core}`
+    )
   h.helperClient.status.mockReset().mockResolvedValue({ state: 'idle' })
   h.helperClient.start.mockReset()
   h.helperClient.stop.mockReset().mockResolvedValue({ stopped: true })
@@ -1139,6 +1159,47 @@ describe('Linux Helper lifecycle, detach/attach, and TUN elevation restart', () 
     await expect(keepCoreAlive()).resolves.toBe(true)
     expect(h.helperClient.detach).toHaveBeenCalledTimes(2)
     expect(streamAborted).toBe(true)
+    expect(h.spawn).not.toHaveBeenCalled()
+  })
+
+  it('uses the persistent specific runtime path for both authorization and the Helper launch decision', async () => {
+    const runtimePath = '/test/data/runtimes/mihomo/specific/mihomo'
+    h.resolveActiveRuntimePath.mockImplementation(({ core }) =>
+      core === 'mihomo-specific' ? runtimePath : `/test/core/${core}`
+    )
+    // Only the persistent runtime path is authorized; the legacy mihomoCorePath() is not.
+    h.isLinuxServiceCoreAuthorized.mockImplementation(async (_core, corePath) => {
+      return corePath === runtimePath
+    })
+    h.getAppConfig.mockResolvedValue({
+      core: 'mihomo-specific',
+      specificVersion: 'v1.19.35',
+      specificSource: 'custom',
+      autoSetDNS: true,
+      diffWorkDir: false,
+      mihomoCpuPriority: 'PRIORITY_NORMAL',
+      coreStartupMode: 'log',
+      testProfileOnStart: false
+    })
+    h.getControledMihomoConfig.mockResolvedValue({ 'log-level': 'info', tun: { enable: true } })
+    h.resolveLinuxTunMode.mockReturnValue('service')
+    h.helperClient.isReady.mockResolvedValue(true)
+    h.helperClient.start.mockImplementation(async ({ sessionId }) => ({
+      sessionId,
+      pid: 4243,
+      controller: { type: 'unix', socketPath: '/run/clash-party/core-1000/mihomo-2.sock' }
+    }))
+    h.helperClient.streamEvents.mockImplementation(() => () => {})
+
+    const { startCore } = await import('./manager')
+    void startCore()
+    await vi.waitFor(() => expect(h.helperClient.start).toHaveBeenCalledTimes(1))
+
+    expect(h.isLinuxServiceCoreAuthorized).toHaveBeenCalledWith('mihomo-specific', runtimePath)
+    expect(h.isLinuxServiceCoreAuthorized).not.toHaveBeenCalledWith(
+      'mihomo-specific',
+      '/test/specific/mihomo-specific'
+    )
     expect(h.spawn).not.toHaveBeenCalled()
   })
 

@@ -76,6 +76,7 @@ import {
   isLinuxServiceCoreAuthorized,
   isValidCoreName,
   resolveLinuxTunMode,
+  resolvePermissionCorePath,
   setStopCoreBeforeAdminRestart,
   syncUpgradedBlessedCore,
   uninstallTunService as uninstallLinuxTunService,
@@ -184,7 +185,7 @@ export async function needsCoreRestartForTun(): Promise<boolean> {
   if (resolveLinuxTunMode(core) !== 'service') return false
   return (
     activeLease?.owner !== 'helper' &&
-    (await isLinuxServiceCoreAuthorized(core, mihomoCorePath(core)))
+    (await isLinuxServiceCoreAuthorized(core, await resolvePermissionCorePath()))
   )
 }
 
@@ -528,20 +529,6 @@ async function prepareCore(detached: boolean, skipStop = false): Promise<CoreCon
   } = appConfig
 
   const { 'log-level': logLevel = 'info' as LogLevel, tun } = mihomoConfig
-  const corePath = mihomoCorePath(core)
-  const useHelper = !detached && (await shouldUseLinuxHelper(core, corePath))
-
-  const startupMode: CoreStartupMode =
-    !useHelper && coreStartupMode === 'post-up' ? 'post-up' : 'log'
-  const ensureStartupLogLevel = !detached && startupMode === 'log'
-  const normalizedLogLevel = normalizeCoreLogLevel(logLevel)
-
-  // 清理轻量模式遗留的后台核心
-  await stopPidFileCore()
-
-  // 管理 Smart 内核覆写配置
-  await manageSmartOverride()
-
   const runtime = await resolveActiveMihomoRuntime(
     {
       core,
@@ -555,6 +542,20 @@ async function prepareCore(detached: boolean, skipStop = false): Promise<CoreCon
       }
     }
   )
+
+  // helper 启动判定必须与授权使用同一个（持久化运行时解析后的）内核路径
+  const useHelper = !detached && (await shouldUseLinuxHelper(core, runtime.activePath))
+
+  const startupMode: CoreStartupMode =
+    !useHelper && coreStartupMode === 'post-up' ? 'post-up' : 'log'
+  const ensureStartupLogLevel = !detached && startupMode === 'log'
+  const normalizedLogLevel = normalizeCoreLogLevel(logLevel)
+
+  // 清理轻量模式遗留的后台核心
+  await stopPidFileCore()
+
+  // 管理 Smart 内核覆写配置
+  await manageSmartOverride()
 
   if (runtime.fallback) {
     managerLogger.warn(
@@ -1239,9 +1240,11 @@ async function tryAttachExistingHelperCore(): Promise<CoreStartAttempt | null> {
     core = 'mihomo',
     autoSetDNS = true,
     diffWorkDir = false,
-    mihomoCpuPriority = 'PRIORITY_NORMAL'
+    mihomoCpuPriority = 'PRIORITY_NORMAL',
+    specificVersion,
+    specificSource
   } = appConfig
-  const corePath = mihomoCorePath(core)
+  const corePath = await resolvePermissionCorePath({ core, specificVersion, specificSource })
 
   if (detachedSession.coreName !== core || !(await shouldUseLinuxHelper(core, corePath))) {
     managerLogger.info(

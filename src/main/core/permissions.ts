@@ -227,7 +227,9 @@ export function syncUpgradedBlessedCore(): Promise<void> {
 }
 
 // 持久化 Mihomo 运行时（含回退）实际使用的内核路径，权限检查与授权都必须针对它
-async function resolvePermissionCorePath(selection?: MihomoRuntimeSelection): Promise<string> {
+export async function resolvePermissionCorePath(
+  selection?: MihomoRuntimeSelection
+): Promise<string> {
   let runtimeSelection = selection
 
   if (!runtimeSelection) {
