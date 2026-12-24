@@ -326,7 +326,7 @@ jobs:
 
           Bundled components / 内置组件:
           - Mihomo: v1.19.35-custom.1
-          - Sub-Store: 2.44.53-custom.1
+          - Sub-Store: 2.45.0-custom.1
           - Sub-Store Front-End: 2.34.6
 
           VLESS extension / VLESS 扩展:
@@ -343,7 +343,7 @@ jobs:
           - Custom Mihomo releases come from ABOLUOmathh/mihomo and are not replaced by the upstream /upgrade path / 定制 Mihomo 取自 ABOLUOmathh/mihomo，上游 /upgrade 不会把它替换掉
 
           Additional integration / 其它集成:
-          - Fresh-install and built-in reinstall Sub-Store backend aligned to 2.44.53-custom.1 / 全新安装和内置重装的 Sub-Store 后端统一为 2.44.53-custom.1
+          - Fresh-install and built-in reinstall Sub-Store backend aligned to 2.45.0-custom.1 / 全新安装和内置重装的 Sub-Store 后端统一为 2.45.0-custom.1
           - Custom Sub-Store runtime selection remains available / 仍可选择自定义 Sub-Store 运行时
           - macOS PKG postinstall uses the Clash Party Custom.app installation path / macOS PKG 安装后脚本使用 Clash Party Custom.app 的安装路径
           EOF

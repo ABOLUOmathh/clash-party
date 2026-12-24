@@ -422,7 +422,7 @@ const resolveSubstore = () =>
   resolveResource({
     file: 'sub-store.bundle.cjs',
     downloadURL:
-      'https://github.com/ABOLUOmathh/Sub-Store/releases/download/2.44.53-custom.1/sub-store.bundle.js'
+      'https://github.com/ABOLUOmathh/Sub-Store/releases/download/2.45.0-custom.1/sub-store.bundle.js'
   })
 const resolveHelper = () =>
   resolveResource({

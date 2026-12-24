@@ -6,6 +6,12 @@
 - 保留 Clash Party Custom 独立应用身份、更新通道、Custom Mihomo 持久运行时与 Custom Sub-Store 运行时
 - 完整保留自定义协议支持、自定义内核与 Sub-Store 组件，以及 Custom Mihomo 升级保护
 
+## 自定义组件同步
+
+- 内置 Mihomo 保持 `v1.19.35-custom.1`
+- Fresh install 与内置重装的 Sub-Store 后端统一升级至最新正式版 `2.45.0-custom.1`
+- 内置 Sub-Store 前端保持 `2.34.6`
+
 # 2.0.6
 
 ## 新功能
