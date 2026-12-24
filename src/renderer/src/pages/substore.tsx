@@ -178,7 +178,9 @@ const SubStore: React.FC = () => {
     }
   }, [])
   useEffect(() => {
-    if (!useNativeView || !subStoreUrl) return
+    // 原生 WebContentsView 会盖住 DOM 弹窗；运行时管理弹窗打开期间先隐藏它，
+    // 关闭后 effect 重新执行并恢复显示。
+    if (!useNativeView || !subStoreUrl || isRuntimeModalOpen) return
     const container = containerRef.current
     if (!container) return
 
@@ -212,7 +214,7 @@ const SubStore: React.FC = () => {
       window.removeEventListener('resize', scheduleUpdate)
       void hideSubStoreView()
     }
-  }, [useNativeView, subStoreUrl])
+  }, [useNativeView, subStoreUrl, isRuntimeModalOpen])
 
   if (!useCustomSubStore && !backendPort) return null
   if (!frontendPort) return null

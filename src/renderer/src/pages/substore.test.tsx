@@ -54,6 +54,7 @@ const h = vi.hoisted(() => ({
     getSubStoreRuntimeState: vi.fn(),
     installCustomSubStoreRuntime: vi.fn()
   },
+  modalOpen: false,
   open: vi.fn(),
   window: {
     addEventListener: vi.fn(),
@@ -107,7 +108,7 @@ vi.mock('@heroui/react', () => ({
   Select: 'Select',
   SelectItem: 'SelectItem',
   Spinner: 'Spinner',
-  useDisclosure: () => ({ isOpen: false, onOpen: vi.fn(), onClose: vi.fn() })
+  useDisclosure: () => ({ isOpen: h.modalOpen, onOpen: vi.fn(), onClose: vi.fn() })
 }))
 vi.mock('@renderer/components/base/base-page', () => ({ default: 'BasePage' }))
 vi.mock('@renderer/hooks/use-app-config', () => ({
@@ -222,6 +223,7 @@ beforeEach(() => {
   h.hooks.refCursor = 0
   h.hooks.effectCursor = 0
   h.t = (key: string) => key
+  h.modalOpen = false
   h.appConfig = { useSubStore: true, useCustomSubStore: false, customSubStoreUrl: '' }
   currentRect = { ...defaultRect }
   container = {
@@ -377,5 +379,29 @@ describe('SubStore page', () => {
       'http://127.0.0.1:14122?api=http://custom.example/api',
       { x: 10, y: 20, width: 300, height: 200 }
     )
+  })
+
+  it('hides the native view while the runtime modal is open and restores it afterwards', async () => {
+    h.ipc.shouldUseSubStoreNativeView.mockResolvedValue(true)
+    await mountSubStore()
+    expect(h.ipc.showSubStoreView).toHaveBeenCalledTimes(1)
+    expect(h.ipc.hideSubStoreView).not.toHaveBeenCalled()
+
+    h.modalOpen = true
+    renderSubStore()
+    commitEffects()
+    expect(h.ipc.hideSubStoreView).toHaveBeenCalledTimes(1)
+    expect(h.ipc.showSubStoreView).toHaveBeenCalledTimes(1)
+
+    h.modalOpen = false
+    renderSubStore()
+    commitEffects()
+    expect(h.ipc.showSubStoreView).toHaveBeenCalledTimes(2)
+    expect(h.ipc.showSubStoreView).toHaveBeenLastCalledWith(expectedUrl, {
+      x: 10,
+      y: 20,
+      width: 300,
+      height: 200
+    })
   })
 })
