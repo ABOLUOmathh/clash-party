@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Release version, e.g. 2.0.5-custom.2'
+        description: 'Release version, e.g. 2.0.6-custom.1'
         required: true
-        default: '2.0.5-custom.2'
+        default: '2.0.6-custom.1'
 
 permissions:
   contents: write
@@ -33,7 +33,7 @@ jobs:
         run: |
           if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+-custom\.[0-9]+$ ]]; then
             echo "Invalid version: $VERSION"
-            echo "Expected format: 2.0.5-custom.2"
+            echo "Expected format: 2.0.6-custom.1"
             exit 1
           fi
 
@@ -304,7 +304,7 @@ jobs:
           cat > release-notes.md <<'EOF'
           Clash Party Custom release. / Clash Party 定制版发布。
 
-          Upstream base / 上游版本: **2.0.5**
+          Upstream base / 上游版本: **2.0.6**
 
           Bundled components / 内置组件:
           - Mihomo: v1.19.35-custom.1
