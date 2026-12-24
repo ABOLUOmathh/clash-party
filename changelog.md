@@ -68,7 +68,7 @@
 - 保留 Clash Party Custom 独立应用身份、更新通道、Custom Mihomo 持久运行时与 Custom Sub-Store 运行时
 - 内置 Mihomo 更新至最新正式版 `v1.19.34-custom.1`
 - Fresh install 与内置重装的 Sub-Store 后端统一升级至最新正式版 `2.44.23-custom.1`
-- 完整保留 HeySocks VLESS e/h、OneSocks、HeySocks XHTTP、BLACKSTONE SS-2022、SOCKS5-over-WebSocket 与 Custom Mihomo 升级保护
+- 完整保留 VLESS e/h 扩展、OneSocks、自定义 XHTTP、SS-2022 兼容扩展、SOCKS5-over-WebSocket 与 Custom Mihomo 升级保护
 
 # 2.0.5
 
@@ -122,7 +122,7 @@
 - Fresh install 与内置重装的 Sub-Store 后端统一至 `2.41.0-custom.1`
 - 修复 Custom Mihomo 运行时状态 IPC 在 preload 白名单中的缺失
 - Custom tag 与官方构建工作流隔离，避免自定义发布误触发上游 release workflow
-- 保留 HeySocks VLESS e/h、OneSocks、HeySocks XHTTP、BLACKSTONE、SOCKS5-over-WebSocket 与 Custom Mihomo 升级保护
+- 保留 VLESS e/h 扩展、OneSocks、自定义 XHTTP、SS-2022 兼容扩展、SOCKS5-over-WebSocket 与 Custom Mihomo 升级保护
 
 # 2.0.3
 
@@ -168,14 +168,14 @@
 
 # 2.0.2-custom.10
 
-## HeySocks VLESS e/h 与自定义组件同步
+## VLESS e/h 扩展与自定义组件同步
 
 - 内置 Mihomo 更新至 `v1.19.30-custom.6`
 - Fresh install 与内置重装的 Sub-Store 后端统一至 `2.37.0-custom.5`
-- Sub-Store 支持 HeySocks VLESS 自定义 `e` / `h` 参数的 URI 解析、保留与 Mihomo 配置输出
-- Mihomo custom.6 增加对应的 HeySocks VLESS `e` / `h` 线协议兼容
-- 使用真实 HeySocks VLESS 节点完成 REALITY + Vision A/B 联网验证
-- 保留 OneSocks、HeySocks XHTTP、BLACKSTONE、SOCKS5-over-WebSocket 与 Custom Mihomo 升级保护
+- Sub-Store 支持 VLESS 自定义 `e` / `h` 参数的 URI 解析、保留与 Mihomo 配置输出
+- Mihomo custom.6 增加对应的 VLESS `e` / `h` 线协议兼容
+- 使用真实 VLESS e/h 节点完成 REALITY + Vision A/B 联网验证
+- 保留 OneSocks、自定义 XHTTP、SS-2022 兼容扩展、SOCKS5-over-WebSocket 与 Custom Mihomo 升级保护
 
 # 2.0.2-custom.9
 
@@ -186,7 +186,7 @@
 - Sub-Store 支持 OneSocks `os://` 分享链接解析以及 Mihomo `type: os` 节点保留与输出
 - 使用真实 OneSocks 节点完成 Sub-Store → Clash Party → Mihomo 实际联网验证，当前验证配置启用了 UOT
 - 修复 macOS PKG postinstall 对 `Clash Party Custom.app` 的安装路径解析
-- 保留 HeySocks XHTTP、BLACKSTONE、SOCKS5-over-WebSocket 与 Custom Mihomo 升级保护
+- 保留 自定义 XHTTP、SS-2022 兼容扩展、SOCKS5-over-WebSocket 与 Custom Mihomo 升级保护
 
 # 2.0.2-custom.6
 
@@ -197,18 +197,18 @@
 - 内置 Mihomo 保持 `v1.19.30-custom.4`
 - Custom Sub-Store 更新至 `2.37.0-custom.3`
 - 包含 Trojan URI fragment 名称保留与 Taiwan 国旗识别修复
-- 保留 HeySocks XHTTP、BLACKSTONE 与既有 Custom 内核兼容能力
+- 保留 自定义 XHTTP、SS-2022 兼容扩展 与既有 Custom 内核兼容能力
 
 # 2.0.2-custom.5
 
 ## 自定义组件同步
 
 - 内置 Mihomo 更新至 `v1.19.30-custom.4`
-- 支持 HeySocks XHTTP `e: true` 实际节点配置
-- 保留 HeySocks XHTTP TCP 与 UOT v0/v1/v2 支持
+- 支持 自定义 XHTTP `e: true` 实际节点配置
+- 保留 自定义 XHTTP TCP 与 UOT v0/v1/v2 支持
 - Custom Sub-Store 更新至 `2.37.0-custom.2`
-- Sub-Store 支持 HeySocks XHTTP 分享链接解析与 Mihomo 配置输出
-- 保留 BLACKSTONE、SOCKS5-over-WebSocket 与 Custom 内核升级保护
+- Sub-Store 支持 自定义 XHTTP 分享链接解析与 Mihomo 配置输出
+- 保留 SS-2022 兼容扩展、SOCKS5-over-WebSocket 与 Custom 内核升级保护
 
 # 2.0.2-custom.4
 
@@ -216,9 +216,9 @@
 
 - 内置 Mihomo 更新至 `v1.19.30-custom.2`
 - 保留 SOCKS5-over-WebSocket 传输支持
-- 增加 BLACKSTONE Shadowsocks 2022 兼容支持
-- 支持 BLACKSTONE UDP-over-TCP（UOT legacy v1）
-- 支持 BLACKSTONE full-base64 `ss://` 分享链接导入
+- 增加 Shadowsocks 2022 兼容扩展支持
+- 支持 SS-2022 兼容扩展的 UDP-over-TCP（UOT legacy v1）
+- 支持 SS-2022 兼容扩展的 full-base64 `ss://` 分享链接导入
 - 自定义 Mihomo 版本列表使用 `ABOLUOmathh/mihomo` Releases
 - 自定义内核升级时避免调用上游 `/upgrade` 路径覆盖 Custom Mihomo
 - 保留 Custom Sub-Store 集成
