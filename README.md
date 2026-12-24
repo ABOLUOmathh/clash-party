@@ -41,3 +41,12 @@
 - [x] 深度集成 Sub-Store，轻松管理订阅
 
 ### 安装/使用指南见 [官方文档](https://clashparty.org)
+
+### 关于 Clash Party Custom
+
+本仓库发布的 Clash Party Custom 使用独立的应用 ID 和数据目录，但**不支持与官方 Clash Party 安装在同一台机器上使用**：
+
+- Linux：TUN 授权 helper 与官方版共用系统服务名（`clash-party-helper.service` / `.socket`）和状态目录（`/run/clash-party`、`/var/lib/clash-party`）。两边同时授权会互相顶掉对方，卸载任意一方也会删掉另一方的 TUN 授权。
+- Windows：安装或升级时会结束系统中正在运行的 `mihomo*.exe` 内核进程，官方版的内核也会被一起结束。
+
+请先卸载官方版再安装本版本；要切回官方版时，也请先卸载本版本。
