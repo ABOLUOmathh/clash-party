@@ -19,10 +19,13 @@ import {
   fetchCustomSubStoreReleases,
   getSubStoreRuntimeState,
   installCustomSubStoreRuntime,
+  hideSubStoreView,
+  shouldUseSubStoreNativeView,
+  showSubStoreView,
   subStoreFrontendPort,
   subStorePort
 } from '@renderer/utils/ipc'
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { HiExternalLink } from 'react-icons/hi'
 import { IoMdCloudDownload, IoMdRefresh } from 'react-icons/io'
 import { useTranslation } from 'react-i18next'
@@ -53,7 +56,12 @@ const SubStore: React.FC = () => {
 
   const [releases, setReleases] = useState<SubStoreRelease[]>([])
   const [selectedVersion, setSelectedVersion] = useState('')
-
+  const [useNativeView, setUseNativeView] = useState<boolean | null>(null)
+  const containerRef = useRef<HTMLDivElement>(null)
+  const subStoreUrl =
+    frontendPort && (useCustomSubStore || backendPort)
+      ? `http://127.0.0.1:${frontendPort}?api=${useCustomSubStore ? customSubStoreUrl : `http://127.0.0.1:${backendPort}`}`
+      : ''
   const getPort = async (ensureStarted = true): Promise<void> => {
     if (ensureStarted) {
       const ports = await ensureSubStoreServices()
@@ -156,6 +164,55 @@ const SubStore: React.FC = () => {
       new Notification(`${t('substore.updateFailed')}: ${error}`)
     })
   }, [t, useCustomSubStore])
+  useEffect(() => {
+    let active = true
+    void shouldUseSubStoreNativeView()
+      .then((value) => {
+        if (active) setUseNativeView(value)
+      })
+      .catch(() => {
+        if (active) setUseNativeView(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [])
+  useEffect(() => {
+    if (!useNativeView || !subStoreUrl) return
+    const container = containerRef.current
+    if (!container) return
+
+    let frame: number | undefined
+    const updateBounds = (): void => {
+      const rect = container.getBoundingClientRect()
+      void showSubStoreView(subStoreUrl, {
+        x: rect.left,
+        y: rect.top,
+        width: rect.width,
+        height: rect.height
+      })
+    }
+    const scheduleUpdate = (): void => {
+      if (frame !== undefined) cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => {
+        frame = undefined
+        updateBounds()
+      })
+    }
+
+    updateBounds()
+    const observer =
+      typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(scheduleUpdate)
+    observer?.observe(container)
+    window.addEventListener('resize', scheduleUpdate)
+
+    return () => {
+      if (frame !== undefined) cancelAnimationFrame(frame)
+      observer?.disconnect()
+      window.removeEventListener('resize', scheduleUpdate)
+      void hideSubStoreView()
+    }
+  }, [useNativeView, subStoreUrl])
 
   if (!useCustomSubStore && !backendPort) return null
   if (!frontendPort) return null
@@ -221,11 +278,7 @@ const SubStore: React.FC = () => {
               className="app-nodrag"
               variant="light"
               onPress={() => {
-                open(
-                  `http://127.0.0.1:${frontendPort}?api=${
-                    useCustomSubStore ? customSubStoreUrl : `http://127.0.0.1:${backendPort}`
-                  }`
-                )
+                open(subStoreUrl)
               }}
             >
               <HiExternalLink className="text-lg" />
@@ -233,13 +286,14 @@ const SubStore: React.FC = () => {
           </div>
         }
       >
-        <iframe
-          className="w-full h-full"
-          allow="clipboard-write; clipboard-read"
-          src={`http://127.0.0.1:${frontendPort}?api=${
-            useCustomSubStore ? customSubStoreUrl : `http://127.0.0.1:${backendPort}`
-          }`}
-        />
+        {useNativeView === false && (
+          <iframe
+            className="w-full h-full"
+            allow="clipboard-write; clipboard-read"
+            src={subStoreUrl}
+          />
+        )}
+        {useNativeView === true && <div ref={containerRef} className="w-full h-full" />}
       </BasePage>
 
       <Modal

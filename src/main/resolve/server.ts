@@ -224,7 +224,7 @@ export async function startSubStoreFrontendServer(): Promise<void> {
       server.removeListener('error', onError)
 
       server.on('error', (error) => {
-        systemLogger.error('Sub-Store frontend server error', error).catch(() => {})
+        proxyLogger.error('SubStore frontend server error', error).catch(() => {})
       })
 
       resolve()
@@ -237,22 +237,10 @@ export async function startSubStoreFrontendServer(): Promise<void> {
 }
 
 export async function stopSubStoreFrontendServer(): Promise<void> {
-  const server = subStoreFrontendServer
-  subStoreFrontendServer = undefined
-
-  if (!server || !server.listening) {
-    return
+  if (subStoreFrontendServer) {
+    subStoreFrontendServer.close()
+    subStoreFrontendServer = undefined
   }
-
-  await new Promise<void>((resolve, reject) => {
-    server.close((error) => {
-      if (error) {
-        reject(error)
-      } else {
-        resolve()
-      }
-    })
-  })
 }
 
 export async function startSubStoreBackendServer(): Promise<void> {

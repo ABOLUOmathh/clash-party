@@ -35,9 +35,12 @@ import {
 } from 'react-icons/io'
 import PubSub from 'pubsub-js'
 import {
+  checkMihomoCorePermissions,
   mihomoUpgrade,
   mihomoHotReloadConfig,
+  requestTunPermissions,
   restartCore,
+  showErrorDialog,
   startSubStoreBackendServer,
   triggerSysProxy,
   fetchMihomoTags,
@@ -45,7 +48,8 @@ import {
   getMihomoRuntimeStatus,
   installSpecificMihomoCore,
   clearMihomoVersionCache,
-  mihomoUpgradeUI
+  mihomoUpgradeUI,
+  updateTrayIconImmediate
 } from '@renderer/utils/ipc'
 import React, { useState, useEffect } from 'react'
 import InterfaceModal from '@renderer/components/mihomo/interface-modal'
@@ -280,9 +284,30 @@ const Mihomo: React.FC = () => {
     }
   }
 
+  const ensureTunPermissionsForSelectedCore = async (): Promise<void> => {
+    if (!controledMihomoConfig?.tun?.enable || platform === 'win32') return
+    if (await checkMihomoCorePermissions()) return
+
+    try {
+      await requestTunPermissions()
+    } catch (error) {
+      const message = String(error)
+      if (!message.includes('Authentication cancelled')) {
+        await showErrorDialog(t('tun.permissions.failed'), message)
+      }
+      await patchControledMihomoConfig({ tun: { enable: false } })
+      updateTrayIconImmediate(sysProxy?.enable ?? false, false)
+      window.electron.ipcRenderer.send('updateFloatingWindow')
+      window.electron.ipcRenderer.send('updateTrayMenu')
+    }
+  }
+
   const handleConfigChangeWithRestart = async (key: string, value: unknown) => {
     try {
       await patchAppConfig({ [key]: value })
+      if (key === 'core') {
+        await ensureTunPermissionsForSelectedCore()
+      }
       await restartCore()
     } catch (e) {
       const errorMessage = e instanceof Error ? e.message : String(e)
@@ -324,9 +349,12 @@ const Mihomo: React.FC = () => {
       // 刷新 renderer 中的配置快照；实际配置已经由主进程写盘成功。
       mutateAppConfig()
 
+      await ensureTunPermissionsForSelectedCore()
+
       // 使用刚提交的 User Intent 启动新 runtime。
       try {
         await restartCore()
+        PubSub.publish('mihomo-core-changed')
       } finally {
         // Runtime/intent have already been committed at this point.
         // Re-resolve even when process restart fails so the UI does not
@@ -505,7 +533,7 @@ const Mihomo: React.FC = () => {
                         setTimeout(() => {
                           PubSub.publish('mihomo-core-changed')
                         }, 2000)
-                        if (platform !== 'win32') {
+                        if (platform !== 'win32' && !(await checkMihomoCorePermissions())) {
                           new Notification(t('mihomo.coreAuthLost'), {
                             body: t('mihomo.coreUpgradeSuccess')
                           })
