@@ -4,7 +4,7 @@
 
 - 基于官方 Clash Party 2.0.6，同步其 MCP 一键导入 Agent、Linux TUN 辅助服务提权、macOS 菜单栏流量文字大小、IP2Location.io 信息源、阿拉伯语、应用设置分组等新特性与修复
 - 保留 Clash Party Custom 独立应用身份、更新通道、Custom Mihomo 持久运行时与 Custom Sub-Store 运行时
-- 完整保留 HeySocks VLESS e/h、OneSocks、HeySocks XHTTP、BLACKSTONE SS-2022、SOCKS5-over-WebSocket 与 Custom Mihomo 升级保护
+- 完整保留自定义协议支持、自定义内核与 Sub-Store 组件，以及 Custom Mihomo 升级保护
 
 # 2.0.6
 
